@@ -1,0 +1,60 @@
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-broker
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    ports:
+      - "1883:1883"
+    networks:
+      iot-net:
+        ipv4_address: 172.28.0.10
+
+  coap-server:
+    build: .
+    container_name: coap-server
+    command: python -u coap_server.py
+    environment:
+      - COAP_BIND=0.0.0.0
+    ports:
+      - "5683:5683/udp"
+    networks:
+      iot-net:
+        ipv4_address: 172.28.0.11
+
+  conversion-server:
+    build: .
+    container_name: conversion-server
+    command: python -u conversion_server.py
+    environment:
+      - MQTT_BROKER=172.28.0.10
+      - COAP_URI=coap://172.28.0.11:5683/data
+    volumes:
+      - ./results:/app/results
+    depends_on:
+      - mqtt-broker
+      - coap-server
+    networks:
+      iot-net:
+        ipv4_address: 172.28.0.12
+
+  mqtt-subscriber:
+    build: .
+    container_name: mqtt-subscriber
+    command: python -u mqtt_subscriber.py
+    environment:
+      - MQTT_BROKER=172.28.0.10
+    volumes:
+      - ./results:/app/results
+    depends_on:
+      - mqtt-broker
+    networks:
+      iot-net:
+        ipv4_address: 172.28.0.13
+
+networks:
+  iot-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
