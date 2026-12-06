@@ -117,12 +117,4 @@ Pengujian dijalankan pada perangkat dengan prosesor **AMD Ryzen 7 7840HS** dan *
 * Arah **MQTT -> CoAP** mencapai keberhasilan 100% (0% loss) karena menggunakan mekanisme *event-driven* berbasis TCP.
 * Arah **CoAP -> MQTT** mengalami *conversion loss* tinggi (89,13% dan 93,78%) yang konsisten dengan pola pada artikel acuan, disebabkan oleh laju pengiriman `POST` 10–20 pesan/detik yang menimpa buffer *single-slot* `/data` lebih cepat daripada interval polling `GET` 1 detik.
 
----
-
-## Anggota Kelompok
-
-| Nama | NIM | Peran |
-| :--- | :--- | :--- |
-| [Nama Anggota 1] | [NIM] | Arsitektur Docker, Broker MQTT, CoAP Server & Eksekusi Eksperimen |
-| [Nama Anggota 2] | [NIM] | Implementasi Conversion Server Dua Arah, Deduplikasi & Logging `psutil` |
-| [Nama Anggota 3] | [NIM] | Skrip Pengujian Otomatis, Pengolahan CSV/Grafik & Dokumentasi Laporan |
+--
